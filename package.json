@@ -1,0 +1,13 @@
+{
+  "name": "paomian",
+  "version": "1.0.0",
+  "description": "DeepSeek chat web app — Node.js HTTP server serving a chat UI and proxying the DeepSeek API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

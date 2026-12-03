@@ -18,8 +18,8 @@ const fs = require("fs");       // 读写文件（读 index.html、写 chat_log.
 const path = require("path");   // 拼接文件路径（跨平台兼容 Windows / Mac）
 
 // ------------------ 配置区 ------------------
-const API_KEY = process.env.DEEPSEEK_API_KEY || "sk-beb28a11bc0843a6a1b322dbf55a247b"; // DeepSeek API 密钥
-const PORT = Number(process.env.PORT) || 3001;           // 部署平台通过 PORT 环境变量指定端口
+const API_KEY = process.env.DEEPSEEK_API_KEY; // DeepSeek API 密钥（通过环境变量注入，勿硬编码）
+const PORT = Number(process.env.PORT) || 8000;           // 监听端口：优先 PORT 环境变量，默认 8000（与部署 runtime.port 一致）
 // 日志目录：本地默认放在项目目录；部署时通过 LOG_DIR 指向可写的临时目录
 const LOG_DIR = process.env.LOG_DIR || __dirname;
 const LOG_FILE = path.join(LOG_DIR, "chat_log.json");    // 对话记录文件路径
@@ -49,6 +49,9 @@ function appendLog(record) {
  * @returns {Promise<string>} AI 的回复文本
  */
 function requestDeepSeek(messages) {
+  if (!API_KEY) {
+    return Promise.reject(new Error("未配置 DEEPSEEK_API_KEY 环境变量"));
+  }
   return new Promise((resolve, reject) => {
     // 按 DeepSeek（OpenAI 兼容）格式构造请求体
     const body = JSON.stringify({
