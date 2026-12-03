@@ -18,9 +18,11 @@ const fs = require("fs");       // 读写文件（读 index.html、写 chat_log.
 const path = require("path");   // 拼接文件路径（跨平台兼容 Windows / Mac）
 
 // ------------------ 配置区 ------------------
-const API_KEY = "sk-beb28a11bc0843a6a1b322dbf55a247b"; // DeepSeek API 密钥，去 https://platform.deepseek.com 申请
-const PORT = 3001;                                      // 监听端口（浏览器访问 http://localhost:3001）
-const LOG_FILE = path.join(__dirname, "chat_log.json"); // 对话记录文件路径（__dirname = 本文件所在目录）
+const API_KEY = process.env.DEEPSEEK_API_KEY || "sk-beb28a11bc0843a6a1b322dbf55a247b"; // DeepSeek API 密钥
+const PORT = Number(process.env.PORT) || 3001;           // 部署平台通过 PORT 环境变量指定端口
+// 日志目录：本地默认放在项目目录；部署时通过 LOG_DIR 指向可写的临时目录
+const LOG_DIR = process.env.LOG_DIR || __dirname;
+const LOG_FILE = path.join(LOG_DIR, "chat_log.json");    // 对话记录文件路径
 
 /**
  * 往 chat_log.json 追加一条对话记录。
@@ -36,6 +38,7 @@ function appendLog(record) {
     logs = []; // 文件不存在或内容损坏时，从空数组开始
   }
   logs.push(record);                                  // 在数组末尾追加新记录
+  fs.mkdirSync(LOG_DIR, { recursive: true });         // 确保目录存在（临时目录可能为空）
   fs.writeFileSync(LOG_FILE, JSON.stringify(logs, null, 2), "utf-8"); // 写回文件（缩进 2 空格方便阅读）
 }
 
@@ -164,7 +167,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 // 启动服务器，开始监听端口
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log(`已启动: http://localhost:${PORT}`);
   console.log(`对话记录将保存到: ${LOG_FILE}`);
 });

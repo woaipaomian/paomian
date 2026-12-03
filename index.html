@@ -93,6 +93,10 @@
       background-color: rgb(77, 181, 241);      
       flex-shrink: 0;             /* 按钮不被压缩 */
     }
+    textarea::placeholder {
+      /* 占位符：当输入框为空时显示 */
+      color: #c5c5c5;
+    }
   </style>
 </head>                                      
 
@@ -184,7 +188,7 @@
         // 3. 把输入和历史发给本地后端 server.js（后端再转发给 DeepSeek）
         //    history 用 slice(0, -1) 是去掉刚 push 的那条，
         //    因为后端会自己把 message 拼到 history 末尾，避免重复
-        const res = await fetch("http://localhost:3001/chat", {
+        const res = await fetch("/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },   // 告诉后端发的是 JSON
           body: JSON.stringify({ message: text, history: messages.slice(0, -1) })
@@ -219,7 +223,7 @@
      */
     async function loadHistory() {
       try {
-        const res = await fetch("http://localhost:3001/history");
+        const res = await fetch("/history");
         const logs = await res.json();          // 格式：[{ time, user, assistant }, ...]
         for (const item of logs) {
           // 用气泡样式显示历史记录（item.time 是后端记录的对话时间）
