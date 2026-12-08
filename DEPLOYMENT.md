@@ -12,8 +12,8 @@
 | 项目 | 值 |
 |---|---|
 | Site 名称 | `paomian` |
-| Site ID | `37njie6lxkqkar42v3f` |
-| 访问地址 | `https://37njie6lxkqkar42v3f.traesite.cn` |
+| Site ID | `paomian` |
+| 访问地址 | `https://paomian.traesite.cn` |
 | 可见性 | `private`（仅自己可见，需要登录） |
 | 当前成功 Deployment | `dep_6b11a44bb4612521e5fd3fe3` |
 | 运行时 | Node.js 20 |
@@ -32,7 +32,7 @@
 3. 构建产物写入 `dist/`。
 4. 平台在 `dist/` 中执行 `run.sh`，启动 Node.js 服务。
 5. 平台对 `runtime.port` 配置的端口做健康检查。
-6. 健康检查通过后发布 URL。
+6. 健康检查通过后发布 URL。   
 
 站点显示“在线”表示服务可访问，不代表有一个进程永远常驻。该运行时按需启动实例，空闲后可能回收，再次访问时可能冷启动。
 
