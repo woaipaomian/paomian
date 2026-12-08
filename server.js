@@ -18,11 +18,60 @@ const fs = require("fs");       // 读写文件（读 index.html、写 chat_log.
 const path = require("path");   // 拼接文件路径（跨平台兼容 Windows / Mac）
 
 // ------------------ 配置区 ------------------
-const API_KEY = process.env.DEEPSEEK_API_KEY || "sk-beb28a11bc0843a6a1b322dbf55a247b"; // DeepSeek API 密钥
+const API_KEY = loadApiKey();                             // DeepSeek API 密钥（从环境变量或 .env 读取，不写死在代码里）
 const PORT = Number(process.env.PORT) || 3001;           // 部署平台通过 PORT 环境变量指定端口
 // 日志目录：本地默认放在项目目录；部署时通过 LOG_DIR 指向可写的临时目录
 const LOG_DIR = process.env.LOG_DIR || __dirname;
 const LOG_FILE = path.join(LOG_DIR, "chat_log.json");    // 对话记录文件路径
+
+/**
+ * 加载 DeepSeek API Key，按以下优先级读取（不写死在代码里，避免泄露到仓库）：
+ *   1. 环境变量 DEEPSEEK_API_KEY（适合服务器 / 部署平台）
+ *   2. 项目根目录下的 .env 文件（本地开发用，已加入 .gitignore）
+ * 两者都找不到时直接报错退出，提醒用户去配置。
+ * 不依赖第三方 dotenv 包，自己解析最简单的 KEY=value 格式。
+ * @returns {string} API Key
+ */
+function loadApiKey() {
+  // 优先级 1：环境变量
+  if (process.env.DEEPSEEK_API_KEY) {
+    return process.env.DEEPSEEK_API_KEY.trim();
+  }
+  // 优先级 2：项目根目录下的 .env 文件
+  const envFile = path.join(__dirname, ".env");
+  try {
+    const content = fs.readFileSync(envFile, "utf-8");
+    for (const line of content.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue; // 跳过空行和注释
+      const idx = trimmed.indexOf("=");
+      if (idx === -1) continue;
+      const key = trimmed.slice(0, idx).trim();
+      let value = trimmed.slice(idx + 1).trim();
+      // 去掉首尾可能存在的引号
+      if (
+        (value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'"))
+      ) {
+        value = value.slice(1, -1);
+      }
+      if (key === "DEEPSEEK_API_KEY" && value) return value;
+    }
+  } catch (e) {
+    // .env 文件不存在时忽略，继续往下走
+  }
+  // 都没找到：报错退出
+  console.error("");
+  console.error("错误：未找到 DeepSeek API Key，服务器无法启动。");
+  console.error("请通过以下任一方式配置（任选其一）：");
+  console.error("  1. 设置环境变量：");
+  console.error('       set DEEPSEEK_API_KEY=你的key        （Windows cmd）');
+  console.error('       $env:DEEPSEEK_API_KEY="你的key"     （PowerShell）');
+  console.error("  2. 在项目根目录创建 .env 文件，写入一行：");
+  console.error("       DEEPSEEK_API_KEY=你的key");
+  console.error("");
+  process.exit(1);
+}
 
 /**
  * 往 chat_log.json 追加一条对话记录。
